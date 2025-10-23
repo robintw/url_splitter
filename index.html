@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Splitter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            padding: 14px 28px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .copy-button {
+            padding: 6px 12px;
+            background: #e8eaf6;
+            color: #667eea;
+            border: 1px solid #d0d5f0;
+            font-size: 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .copy-button:hover {
+            background: #d0d5f0;
+            color: #5568d3;
+        }
+
+        .copy-button:active {
+            transform: scale(0.95);
+        }
+
+        .copy-button.copied {
+            background: #c8e6c9;
+            color: #2e7d32;
+            border-color: #81c784;
+        }
+
+        .copy-icon-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #333;
+            transition: opacity 0.2s;
+            margin-left: 6px;
+            flex-shrink: 0;
+        }
+
+        .copy-icon-button:hover {
+            opacity: 0.6;
+        }
+
+        .copy-icon-button:active {
+            transform: scale(0.95);
+        }
+
+        .copy-icon-button svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+        }
+
+        .copy-icon-button.copied svg {
+            opacity: 0.4;
+        }
+
+        .result-section-content {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .result-section-content .result-value {
+            flex: 1;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-section {
+            margin-bottom: 24px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #333;
+            font-size: 14px;
+            word-break: break-all;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            line-height: 1.6;
+        }
+
+        .parameters-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .parameter-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            align-items: center;
+        }
+
+        .param-key {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 13px;
+            word-break: break-word;
+            white-space: nowrap;
+        }
+
+        .param-value-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .param-value {
+            color: #666;
+            font-size: 13px;
+            word-break: break-all;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .error {
+            display: none;
+            padding: 14px 16px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .parameter-item {
+                grid-template-columns: 1fr;
+            }
+
+            .param-key::after {
+                content: ':';
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>URL Splitter</h1>
+
+        <div class="input-section">
+            <label for="urlInput">Enter a URL</label>
+            <div class="input-wrapper">
+                <input
+                    type="text"
+                    id="urlInput"
+                    placeholder="https://example.com/path?param1=value1&param2=value2"
+                >
+                <button onclick="splitURL()">Split</button>
+            </div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="result-section">
+                <div class="result-label">Full URL</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="fullUrl"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('fullUrl').textContent)">Copy</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Protocol</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="protocol"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('protocol').textContent)">Copy</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Domain (Host)</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="domain"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('domain').textContent)">Copy</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Path</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="path"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('path').textContent)">Copy</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Query String</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="queryString"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('queryString').textContent)">Copy</button>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Parameters</div>
+                <div id="parametersList">
+                    <div class="empty-state">No parameters</div>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <div class="result-label">Fragment (Hash)</div>
+                <div class="result-section-content">
+                    <div class="result-value" id="fragment"></div>
+                    <button class="copy-button" onclick="copyToClipboard(document.getElementById('fragment').textContent)">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const resultsDiv = document.getElementById('results');
+        const errorDiv = document.getElementById('error');
+
+        // Allow Enter key to split URL
+        urlInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                splitURL();
+            }
+        });
+
+        function splitURL() {
+            const urlString = urlInput.value.trim();
+
+            // Clear previous results
+            errorDiv.classList.remove('active');
+            resultsDiv.classList.remove('active');
+
+            // Validate input
+            if (!urlString) {
+                showError('Please enter a URL');
+                return;
+            }
+
+            try {
+                // Add protocol if missing
+                let processedURL = urlString;
+                if (!processedURL.match(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//)) {
+                    processedURL = 'https://' + processedURL;
+                }
+
+                const url = new URL(processedURL);
+
+                // Display results
+                document.getElementById('fullUrl').textContent = url.href;
+                document.getElementById('protocol').textContent = url.protocol.replace(':', '');
+                document.getElementById('domain').textContent = url.host;
+                document.getElementById('path').textContent = url.pathname || '/';
+                document.getElementById('queryString').textContent = url.search || '(none)';
+                document.getElementById('fragment').textContent = url.hash || '(none)';
+
+                // Parse and display parameters
+                const params = new URLSearchParams(url.search);
+                const paramsList = document.getElementById('parametersList');
+
+                if (params.size > 0) {
+                    let html = '<div class="parameters-list">';
+                    params.forEach((value, key) => {
+                        html += `
+                            <div class="parameter-item">
+                                <div class="param-key">${escapeHTML(key)}</div>
+                                <div class="param-value-wrapper">
+                                    <div class="param-value">${escapeHTML(value)}</div>
+                                    <button class="copy-icon-button" onclick="copyParameterValue(this, '${escapeJSString(value)}')" title="Copy parameter value">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    paramsList.innerHTML = html;
+                } else {
+                    paramsList.innerHTML = '<div class="empty-state">No parameters</div>';
+                }
+
+                resultsDiv.classList.add('active');
+            } catch (e) {
+                showError('Invalid URL. Please check the format and try again.');
+            }
+        }
+
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+
+        function escapeHTML(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeJSString(text) {
+            return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        function copyParameterValue(button, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback for icon button
+                button.classList.add('copied');
+
+                setTimeout(() => {
+                    button.classList.remove('copied');
+                }, 1500);
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+    </script>
+</body>
+</html>
